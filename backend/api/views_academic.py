@@ -87,10 +87,11 @@ def _serialize_exam_results_payload(results_data):
     if not results_data:
         return None
 
+    cls_obj = results_data["class"]
     serialized_students = []
     for r in results_data["students_results"]:
         std = r["student"]
-        att = r.get("exam_attendance")
+        att = r.get("attendance")
         serialized_students.append({
             "student": _serialize_student_brief(std),
             "subject_marks": [
@@ -108,18 +109,16 @@ def _serialize_exam_results_payload(results_data):
                     "notes": sm["notes"],
                     "status_label": sm["status_label"],
                 }
-                for sm in r["subject_marks"]
+                for sm in r["subject_rows"]
             ],
             "grand_total": r["grand_total"],
             "max_possible": r["max_possible"],
             "percentage": r["percentage"],
-            "grade": r["grade"],
+            "grade": {"letter": r["grade"], "title": r["grade_title"], "full": r["grade_full"]},
             "failed_count": r["failed_count"],
-            "failed_subjects": r["failed_subjects"],
-            "is_mahroom": r["is_mahroom"],
-            "is_mazrati": r["is_mazrati"],
+            "failed_subjects": [{"id": s.id, "name": s.name} for s in r["failed_subjects"]],
             "result_status": r["result_status"],
-            "result_badge": r["result_badge"],
+            "result_badge": r["badge_class"],
             "rank": r["rank"],
             "rank_title": r["rank_title"],
             "exam_attendance": {
@@ -139,17 +138,35 @@ def _serialize_exam_results_payload(results_data):
             } if att else None,
         })
 
+    raw_stats = results_data["stats"]
     return {
-        "class_id": results_data["class_obj"].id,
-        "class_label": f"{results_data['class_obj'].alpha_grade} - {results_data['class_obj'].section}",
+        "class_id": cls_obj.id,
+        "class_label": f"{cls_obj.alpha_grade} - {cls_obj.section}",
         "guidance_teacher": (
-            f"{results_data['class_obj'].guidence.name} {results_data['class_obj'].guidence.last_name}".strip()
-            if results_data["class_obj"].guidence else None
+            f"{cls_obj.guidence.name} {cls_obj.guidence.last_name}".strip()
+            if cls_obj.guidence else None
         ),
         "academic_year": results_data["academic_year"].year,
         "subjects": [{"id": s.id, "name": s.name} for s in results_data["subjects"]],
         "students_results": serialized_students,
-        "stats": results_data["stats"],
+        "stats": {
+            "total_students": raw_stats["total_students"],
+            "passed": raw_stats["passed_count"],
+            "conditional": raw_stats["conditional_count"],
+            "failed": raw_stats["failed_count"],
+            "mahroom": raw_stats["mahroom_count"],
+            "mazrati": raw_stats["mazrati_count"],
+            "class_average_percentage": raw_stats["class_average_percentage"],
+            "pass_percentage": raw_stats["pass_percentage"],
+            "top_three": [
+                {
+                    "student": _serialize_student_brief(t["student"]),
+                    "percentage": t["percentage"],
+                    "rank_title": t["rank_title"],
+                }
+                for t in raw_stats.get("top_three", [])
+            ],
+        },
     }
 
 
@@ -913,12 +930,35 @@ def api_finance_expense_delete(request, pk):
 @permission_classes([IsAdminUserOnly])
 def api_finance_report(request):
     year_obj = _resolve_year(request.GET.get("year_id"))
-    report = calculate_financial_report(year_obj)
+    raw = calculate_financial_report(year_obj)
+    serialized_report = {
+        "academic_year": raw["academic_year"].year if raw.get("academic_year") else None,
+        "total_revenue_approved": raw["total_revenue_approved"],
+        "total_revenue_collected": raw["total_revenue_collected"],
+        "total_outstanding_debt": raw["total_outstanding_debt"],
+        "total_expenses": raw["total_expenses"],
+        "net_operating_balance": raw["net_operating_balance"],
+        "is_profit": raw["is_profit"],
+        "expense_categories": raw["expense_categories"],
+        "monthly_summary": [
+            {
+                "month_id": item["month"].id,
+                "month_name": item["month"].name,
+                "revenue": item["revenue"],
+                "expense": item["expense"],
+                "net": item["net"],
+                "is_positive": item["is_positive"],
+            }
+            for item in raw.get("monthly_summary", [])
+        ],
+        "fees_count": raw["fees_count"],
+        "expenses_count": raw["expenses_count"],
+    }
     return Response({
         "selected_year_id": year_obj.id if year_obj else None,
         "selected_year_val": year_obj.year if year_obj else None,
         "today_str": get_current_jalali_date_str(),
-        "report": report,
+        "report": serialized_report,
     })
 
 
@@ -928,16 +968,17 @@ def api_finance_report(request):
 
 def _serialize_matrix(matrix_data):
     days_out = []
-    for d in matrix_data.get("days", []):
+    for row in matrix_data.get("weekly_grid", []):
+        day_info = row["day"]
         days_out.append({
-            "day_num": d["day_num"],
-            "day_name": d["day_name"],
-            "periods": [_serialize_timetable_slot(s) for s in d["periods"]],
+            "day_num": day_info["num"],
+            "day_name": day_info["name"],
+            "periods": [_serialize_timetable_slot(item["slot"]) for item in row.get("slots", [])],
         })
     return {
         "days": days_out,
-        "total_hours": matrix_data.get("total_hours", 0),
-        "completion_percent": matrix_data.get("completion_percent", 0),
+        "total_hours": matrix_data.get("total_teaching_hours") or matrix_data.get("total_assigned", 0),
+        "completion_percent": matrix_data.get("completion_rate", 0),
     }
 
 
@@ -965,7 +1006,7 @@ def api_timetable_view(request):
             if teacher_id and str(teacher_id).isdigit()
             else Teacher.objects.filter(status_id=1).order_by("name").first()
         )
-        matrix = get_teacher_timetable_matrix(teacher_obj.id, year_obj.id) if teacher_obj else {"days": [], "total_hours": 0}
+        matrix = get_teacher_timetable_matrix(teacher_obj.id, year_obj.id) if teacher_obj else {"weekly_grid": []}
         return Response({
             **base,
             "mode": "teacher",
@@ -984,20 +1025,20 @@ def api_timetable_view(request):
             **base,
             "mode": "master",
             "day_num": day_num,
-            "day_name": master["day_name"],
+            "day_name": master["day"]["name"],
             "rows": [
                 {
-                    "class_id": r["class_obj"].id,
-                    "class_label": f"{r['class_obj'].alpha_grade} - {r['class_obj'].section}",
-                    "periods": [_serialize_timetable_slot(s) for s in r["periods"]],
+                    "class_id": r["class"].id,
+                    "class_label": f"{r['class'].alpha_grade} - {r['class'].section}",
+                    "periods": [_serialize_timetable_slot(item["slot"]) for item in r.get("slots", [])],
                 }
-                for r in master["rows"]
+                for r in master.get("class_rows", [])
             ],
         })
 
     # Default: class mode
     cls_obj = _resolve_class(request.GET.get("class_id"))
-    matrix = get_class_timetable_matrix(cls_obj.id, year_obj.id) if cls_obj else {"days": [], "total_hours": 0, "completion_percent": 0}
+    matrix = get_class_timetable_matrix(cls_obj.id, year_obj.id) if cls_obj else {"weekly_grid": []}
     class_subjects = list(cls_obj.subjects.all().order_by("name")) if cls_obj else []
     if not class_subjects:
         class_subjects = list(Subject.objects.all().order_by("name"))

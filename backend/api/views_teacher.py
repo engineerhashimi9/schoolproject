@@ -60,13 +60,39 @@ def api_teacher_dashboard(request):
     assigned_subjects = get_teacher_assigned_subjects(teacher)
     meta = _teacher_meta_payload(request, teacher, academic_year)
 
+    serialized_periods = []
+    if not today_schedule.get("is_holiday"):
+        for item in today_schedule.get("periods", []):
+            p = item["period"]
+            slot = item["slot"]
+            serialized_periods.append({
+                "is_recess": False,
+                "period_num": p["num"],
+                "period_name": p["name"],
+                "time_slot": p["time"],
+                "has_class": bool(slot),
+                "subject_name": slot.subject.name if slot and slot.subject else "",
+                "class_name": f"{slot.classs.alpha_grade} - {slot.classs.section}" if slot and slot.classs else "",
+            })
+            if p["num"] == RECESS_INFO["after_period"]:
+                serialized_periods.append({
+                    "is_recess": True,
+                    "period_num": None,
+                    "period_name": RECESS_INFO["title"],
+                    "time_slot": RECESS_INFO["time"],
+                    "has_class": False,
+                })
+
     return Response({
         **meta,
         "kpis": {
-            "weekly_hours": kpis["weekly_hours"],
-            "teaching_classes_count": kpis["teaching_classes_count"],
-            "teaching_subjects_count": kpis["teaching_subjects_count"],
+            "weekly_hours": kpis["weekly_hours_count"],
+            "teaching_classes_count": kpis["total_classes"],
+            "teaching_subjects_count": kpis["total_subjects"],
             "total_students": kpis["total_students"],
+            "guidance_students_count": kpis["guidance_students_count"],
+            "assessments_count": kpis["assessments_count"],
+            "marks_count": kpis["marks_count"],
             "guidance_class": (
                 {
                     "id": kpis["guidance_class"].id,
@@ -77,7 +103,13 @@ def api_teacher_dashboard(request):
                 if kpis.get("guidance_class") else None
             ),
         },
-        "today_schedule": today_schedule,
+        "today_schedule": {
+            "is_holiday": today_schedule.get("is_holiday", False),
+            "day_name": today_schedule.get("day_info", {}).get("day_name", ""),
+            "active_periods_count": today_schedule.get("teaching_periods_count", 0),
+            "holiday_note": today_schedule.get("message", ""),
+            "periods": serialized_periods,
+        },
         "assigned_subjects": [{"id": s.id, "name": s.name, "code": s.code} for s in assigned_subjects],
     })
 
@@ -372,7 +404,7 @@ def api_teacher_timetable(request):
             if class_id and str(class_id).isdigit()
             else (guidance_class or (assigned_classes[0] if assigned_classes else None))
         )
-        raw = get_class_timetable_matrix(selected_class.id, academic_year.id) if selected_class and academic_year else {"days": [], "total_hours": 0}
+        raw = get_class_timetable_matrix(selected_class.id, academic_year.id) if selected_class and academic_year else {"weekly_grid": []}
         return Response({
             **meta,
             "scope": "class",
@@ -384,7 +416,7 @@ def api_teacher_timetable(request):
             "matrix": _serialize_matrix(raw),
         })
 
-    raw = get_teacher_timetable_matrix(teacher.id, academic_year.id) if academic_year else {"days": [], "total_hours": 0}
+    raw = get_teacher_timetable_matrix(teacher.id, academic_year.id) if academic_year else {"weekly_grid": []}
     return Response({
         **meta,
         "scope": "my",
