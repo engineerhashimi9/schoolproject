@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}پورتال و کارتابل اختصاصی اساتید | لیسه عالی اهل بیت (ص){% endblock title %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/teacher.css' %}" />
+{% endblock style %}
+
+{% block mobile_brand %}پورتال اساتید | لیسه اهل بیت (ص){% endblock mobile_brand %}
+
+{% block sidebar %}
+<aside class="sidebar" id="sidebar" aria-label="منوی کارتابل اساتید">
+  <div class="sidebar-header">
+    <div class="logo-wrapper">
+      <img
+        class="side-logo"
+        src="{% static 'accounts/logo.png' %}"
+        alt="لوگوی مکتب"
+      />
+    </div>
+    <div class="brand-text">
+      <h4>لیسه عالی اهل بیت (ص)</h4>
+      <span style="color: #60a5fa; font-weight: 700;">کارتابل اختصاصی اساتید</span>
+    </div>
+    <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="بستن منو">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="ناوبری کارتابل استاد">
+    <div class="nav-section-label">فعالیت‌های درسی</div>
+    <ul>
+      <li class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <a href="{% url 'teachers:dashboard' %}">
+          <i class="fa-solid fa-house-chimney" aria-hidden="true"></i>
+          <span>کارتابل و داشبورد استاد</span>
+        </a>
+      </li>
+      <li class="{% if request.resolver_match.url_name == 'attendance' %}active{% endif %}">
+        <a href="{% url 'teachers:attendance' %}">
+          <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+          <span>ثبت حاضری صنف</span>
+        </a>
+      </li>
+      <li class="{% if request.resolver_match.url_name == 'assessment' %}active{% endif %}">
+        <a href="{% url 'teachers:assessment' %}">
+          <i class="fa-solid fa-star-half-stroke" aria-hidden="true"></i>
+          <span>ارزیابی ماهوار شاگردان</span>
+        </a>
+      </li>
+      <li class="{% if request.resolver_match.url_name == 'shaqqa' %}active{% endif %}">
+        <a href="{% url 'teachers:shaqqa' %}">
+          <i class="fa-solid fa-file-signature" aria-hidden="true"></i>
+          <span>شقه نمرات امتحانات معارف</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section-label">برنامه و صنف‌ها</div>
+    <ul>
+      <li class="{% if request.resolver_match.url_name == 'my-timetable' %}active{% endif %}">
+        <a href="{% url 'teachers:my-timetable' %}">
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+          <span>تقسیم اوقات تدریس من</span>
+        </a>
+      </li>
+      <li class="{% if request.resolver_match.url_name == 'class-timetable' %}active{% endif %}">
+        <a href="{% url 'teachers:class-timetable' %}">
+          <i class="fa-solid fa-users-rectangle" aria-hidden="true"></i>
+          <span>تقسیم اوقات صنف نگران</span>
+        </a>
+      </li>
+      <li class="{% if request.resolver_match.url_name == 'students' %}active{% endif %}">
+        <a href="{% url 'teachers:students' %}">
+          <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+          <span>لیست شاگردان صنوف</span>
+        </a>
+      </li>
+      <li class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <a href="{% url 'teachers:profile' %}">
+          <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+          <span>مشخصات و پروفایل من</span>
+        </a>
+      </li>
+    </ul>
+
+    {% if request.user.is_staff %}
+    <div class="nav-section-label">مدیریت کل</div>
+    <ul>
+      <li>
+        <a href="{% url 'dashboard:admin-dashboard' %}" style="color: #93c5fd;">
+          <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+          <span>بازگشت به پنل مدیریت</span>
+        </a>
+      </li>
+    </ul>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-info">
+        <div class="user-avatar-badge" aria-hidden="true">
+          <i class="fa-solid fa-chalkboard-user"></i>
+        </div>
+        <div class="user-meta">
+          <span class="user-display-name">
+            {% if teacher %}
+              استاد {{ teacher.name }} {{ teacher.last_name }}
+            {% elif request.user.teacher_profile %}
+              استاد {{ request.user.teacher_profile.name }}
+            {% else %}
+              استاد محترم
+            {% endif %}
+          </span>
+          <span class="user-role-sub">کادر تدریسی مکتب</span>
+        </div>
+      </div>
+      <span class="badge">استاد</span>
+    </div>
+  </div>
+</aside>
+{% endblock sidebar %}

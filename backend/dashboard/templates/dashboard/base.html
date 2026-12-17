@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}پورتال مدیریت آموزشی | لیسه عالی اهل بیت (ص){% endblock title %}
+
+{% block sidebar %}
+<aside class="sidebar" id="sidebar" aria-label="منوی مدیریت سامانه">
+  <div class="sidebar-header">
+    <div class="logo-wrapper">
+      <img
+        class="side-logo"
+        src="{% static 'accounts/logo.png' %}"
+        alt="لوگوی مکتب"
+      />
+    </div>
+    <div class="brand-text">
+      <h4>لیسه عالی اهل بیت (ص)</h4>
+      <span>سامانه مدیریت و نظارت تعلیمی</span>
+    </div>
+    <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="بستن منو">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="بخش‌های مدیریتی">
+    <div class="nav-section-label">بخش اصلی</div>
+    <ul>
+      <li class="{% if request.resolver_match.url_name == 'admin-dashboard' %}active{% endif %}">
+        <a href="{% url 'dashboard:admin-dashboard' %}">
+          <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+          <span>داشبورد مدیریت</span>
+        </a>
+      </li>
+      <li class="{% if request.resolver_match.namespace == 'teachers' %}active{% endif %}">
+        <a href="{% url 'teachers:dashboard' %}">
+          <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+          <span>پورتال اساتید</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section-label">کادر و متعلمین</div>
+    <ul>
+      <li class="{% if 'student' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:student-list' %}">
+          <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+          <span>شاگردان (متعلمین)</span>
+        </a>
+      </li>
+      <li class="{% if 'worker' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:worker-list' %}">
+          <i class="fa-solid fa-users" aria-hidden="true"></i>
+          <span>کارمندان و اساتید</span>
+        </a>
+      </li>
+      <li class="{% if 'class' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:class-list' %}">
+          <i class="fa-solid fa-chalkboard" aria-hidden="true"></i>
+          <span>صنف‌ها و شعبات</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section-label">امور تعلیمی و امتحانات</div>
+    <ul>
+      <li class="{% if 'attendence' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:attendence-list' %}">
+          <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+          <span>حاضری و غیاب</span>
+        </a>
+      </li>
+      <li class="{% if 'timetable' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:timetable-class' %}">
+          <i class="fa-solid fa-calendar-week" aria-hidden="true"></i>
+          <span>تقسیم اوقات درسی</span>
+        </a>
+      </li>
+      <li class="{% if 'subject' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:subject-list' %}">
+          <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i>
+          <span>مضامین و نصاب تعلیمی</span>
+        </a>
+      </li>
+      <li class="{% if 'assesment' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:assesment-list' %}">
+          <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+          <span>ارزیابی‌های ماهوار</span>
+        </a>
+      </li>
+      <li class="{% if request.resolver_match.url_name in 'exam-list exam-dashboard' %}active{% endif %}">
+        <a href="{% url 'dashboard:exam-dashboard' %}">
+          <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+          <span>مدیریت امتحانات</span>
+        </a>
+      </li>
+      <li class="{% if 'shaqqa' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:exam-shaqqa' %}">
+          <i class="fa-solid fa-file-signature" aria-hidden="true"></i>
+          <span>ثبت شقه نمرات</span>
+        </a>
+      </li>
+      <li class="{% if 'jadwal' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:exam-jadwal-nataij' %}">
+          <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+          <span>جدول نتایج صنف</span>
+        </a>
+      </li>
+      <li class="{% if 'etlanama' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:exam-etlanama' %}">
+          <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+          <span>اطلاع‌نامه شاگرد</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section-label">امور مالی و اداری</div>
+    <ul>
+      <li class="{% if 'finance-list' in request.resolver_match.url_name or 'fee-' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:finance-list' %}">
+          <i class="fa-solid fa-coins" aria-hidden="true"></i>
+          <span>امور مالی و فیس</span>
+        </a>
+      </li>
+      <li class="{% if 'finance-expenses' in request.resolver_match.url_name or 'expense-' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:finance-expenses' %}">
+          <i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i>
+          <span>مصارف و هزینه‌ها</span>
+        </a>
+      </li>
+      <li class="{% if 'finance-report' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'dashboard:finance-report' %}">
+          <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+          <span>بیلان مالی و گزارش</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-info">
+        <div class="user-avatar-badge" aria-hidden="true">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div class="user-meta">
+          <span class="user-display-name">
+            {% if request.user.name %}{{ request.user.name }} {{ request.user.last_name }}{% else %}مدیریت مکتب{% endif %}
+          </span>
+          <span class="user-role-sub">مسئول اداری</span>
+        </div>
+      </div>
+      <span class="badge">مدیر</span>
+    </div>
+  </div>
+</aside>
+{% endblock sidebar %}

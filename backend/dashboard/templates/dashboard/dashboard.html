@@ -1,0 +1,399 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}داشبورد مدیریت آموزشی | لیسه عالی اهل بیت (ص){% endblock title %}
+
+{% block content %}
+<div class="content-body">
+  <!-- Executive Greeting & Action Banner -->
+  <section class="greeting-area" aria-label="خلاصه مدیریتی و دسترسی سریع">
+    <div class="greeting-text">
+      <div class="greeting-kicker">
+        <i class="fa-solid fa-school-flag" aria-hidden="true"></i>
+        <span>پنل مدیریت مرکزی مکتب</span>
+      </div>
+      <h1>
+        خوش آمدید، {% if request.user.name %}{{ request.user.name }} {{ request.user.last_name }}{% else %}مدیر محترم{% endif %}
+      </h1>
+      <span class="date">
+        <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+        <span>تقویم هجری شمسی: {{ jalali_date_str }}</span>
+        {% if active_academic_year %}
+          <span aria-hidden="true">•</span>
+          <span>سال تعلیمی {{ active_academic_year.year }} هـ.ش</span>
+        {% endif %}
+      </span>
+    </div>
+    <div class="action-buttons">
+      <a href="{% url 'dashboard:attendence-create' %}" class="btn btn-primary">
+        <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
+        <span>ثبت حاضری جدید</span>
+      </a>
+      <a href="{% url 'dashboard:student-register' %}" class="btn btn-outline">
+        <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+        <span>ثبت‌نام دانش‌آموز جدید</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Section 1: Academic & Administrative KPIs -->
+  <div class="dashboard-section-header">
+    <h2 class="dashboard-section-title">
+      <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
+      <span>شاخص‌های کلیدی تعلیمی و اداری</span>
+    </h2>
+  </div>
+  <div class="stats-row">
+    <!-- Card 1: Students -->
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-info">
+          <span class="stat-label">کل شاگردان</span>
+          <span class="stat-number">{{ students_count }}</span>
+        </div>
+        <div class="stat-icon green" aria-hidden="true">
+          <i class="fa-solid fa-user-graduate"></i>
+        </div>
+      </div>
+      <div class="stat-footer">
+        <a href="{% url 'dashboard:student-list' %}" class="stat-link">
+          <span>مشاهده لیست شاگردان</span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+
+    <!-- Card 2: Attendance Rate -->
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-info">
+          <span class="stat-label">
+            میانگین حاضری مکتب
+            <span class="tag-today">سالیانه</span>
+          </span>
+          <span class="stat-number">{{ overall_attendance_rate }}٪</span>
+        </div>
+        <div class="stat-icon yellow" aria-hidden="true">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+      </div>
+      <div class="stat-progress" role="progressbar" aria-valuenow="{{ overall_attendance_rate }}" aria-valuemin="0" aria-valuemax="100" aria-label="میانگین حاضری مکتب">
+        <div class="progress-bar" style="width: {{ overall_attendance_rate }}%;"></div>
+      </div>
+    </article>
+
+    <!-- Card 3: Teachers & Staff -->
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-info">
+          <span class="stat-label">اساتید و کارمندان</span>
+          <span class="stat-number">{{ teachers_count }}</span>
+        </div>
+        <div class="stat-icon blue" aria-hidden="true">
+          <i class="fa-solid fa-chalkboard-user"></i>
+        </div>
+      </div>
+      <div class="stat-footer">
+        <a href="{% url 'dashboard:worker-list' %}" class="stat-link">
+          <span>کادر علمی و اداری</span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+
+    <!-- Card 4: Classes -->
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-info">
+          <span class="stat-label">صنف‌های فعال</span>
+          <span class="stat-number">{{ classes_count }}</span>
+        </div>
+        <div class="stat-icon red" aria-hidden="true">
+          <i class="fa-solid fa-school"></i>
+        </div>
+      </div>
+      <div class="stat-footer">
+        <a href="{% url 'dashboard:class-list' %}" class="stat-link">
+          <span>تمام شعبات و پایه‌ها</span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+  </div>
+
+  <!-- Section 2: Finance & Operational Highlights -->
+  <div class="dashboard-section-header">
+    <h2 class="dashboard-section-title">
+      <i class="fa-solid fa-coins" aria-hidden="true"></i>
+      <span>شاخص‌های مالی، برنامه درسی و امتحانات</span>
+    </h2>
+  </div>
+  <div class="stats-row">
+    <!-- Card 5: Finance Revenue -->
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-info">
+          <span class="stat-label">عواید وصول‌شده فیس</span>
+          <span class="stat-number stat-number-currency">
+            {{ fee_collected|floatformat:0 }}<small class="stat-unit">افغانی</small>
+          </span>
+        </div>
+        <div class="stat-icon green" aria-hidden="true">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+      </div>
+      <div class="stat-footer">
+        <a href="{% url 'dashboard:finance-list' %}" class="stat-link">
+          <span>مدیریت مالی و فیس‌ها</span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+
+    <!-- Card 6: Net Financial Balance -->
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-info">
+          <span class="stat-label">موجودی خالص صندوق</span>
+          <span class="stat-number stat-number-currency">
+            {{ net_balance|floatformat:0 }}<small class="stat-unit">افغانی</small>
+          </span>
+        </div>
+        <div class="stat-icon blue" aria-hidden="true">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+      </div>
+      <div class="stat-footer">
+        <a href="{% url 'dashboard:finance-report' %}" class="stat-link">
+          <span>گزارش تراز مالی</span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+
+    <!-- Card 7: Timetable Slots -->
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-info">
+          <span class="stat-label">ساعات درسی تنظیم‌شده</span>
+          <span class="stat-number">
+            {{ timetable_count }}<small class="stat-unit">ساعت/هفته</small>
+          </span>
+        </div>
+        <div class="stat-icon yellow" aria-hidden="true">
+          <i class="fa-solid fa-calendar-week"></i>
+        </div>
+      </div>
+      <div class="stat-footer">
+        <a href="{% url 'dashboard:timetable-master' %}" class="stat-link">
+          <span>تقسیم اوقات عمومی مکتب</span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+
+    <!-- Card 8: Shaqqa Exam Marks -->
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-info">
+          <span class="stat-label">نمرات ثبت‌شده شقه</span>
+          <span class="stat-number">{{ shaqqa_count }}</span>
+        </div>
+        <div class="stat-icon red" aria-hidden="true">
+          <i class="fa-solid fa-file-signature"></i>
+        </div>
+      </div>
+      <div class="stat-footer">
+        <a href="{% url 'dashboard:exam-jadwal-nataij' %}" class="stat-link">
+          <span>جدول نتایج صنف‌ها</span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+  </div>
+
+  <!-- Main Workspace 2-Column Grid -->
+  <div class="dashboard-grid">
+    <!-- Quick Access Column -->
+    <div class="col-left">
+      <section class="card" aria-label="دسترسی سریع عملیاتی">
+        <div class="card-header border-bottom">
+          <h3>
+            <span class="card-header-icon amber" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+            <span>دسترسی سریع عملیاتی</span>
+          </h3>
+        </div>
+        <div class="quick-access-list">
+          <a href="{% url 'dashboard:exam-shaqqa' %}" class="qa-item">
+            <div class="qa-icon-box green" aria-hidden="true">
+              <i class="fa-solid fa-file-pen"></i>
+            </div>
+            <div class="qa-content">
+              <strong>ثبت شقه نمرات امتحانات</strong>
+              <span>ورود نمرات چهارونیم ماهه و سالانه مطابق طرزالعمل</span>
+            </div>
+            <i class="fa-solid fa-chevron-left qa-arrow" aria-hidden="true"></i>
+          </a>
+
+          <a href="{% url 'dashboard:timetable-class' %}" class="qa-item">
+            <div class="qa-icon-box blue" aria-hidden="true">
+              <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div class="qa-content">
+              <strong>تقسیم اوقات دروس صنوف</strong>
+              <span>جدول ۶ روزه شنبه تا پنج‌شنبه با زنگ تفریح</span>
+            </div>
+            <i class="fa-solid fa-chevron-left qa-arrow" aria-hidden="true"></i>
+          </a>
+
+          <a href="{% url 'dashboard:finance-list' %}" class="qa-item">
+            <div class="qa-icon-box orange" aria-hidden="true">
+              <i class="fa-solid fa-receipt"></i>
+            </div>
+            <div class="qa-content">
+              <strong>امور مالی و رسید فیس</strong>
+              <span>صدور قبض فیس و ثبت مصارف اداری مکتب</span>
+            </div>
+            <i class="fa-solid fa-chevron-left qa-arrow" aria-hidden="true"></i>
+          </a>
+
+          <a href="{% url 'dashboard:exam-jadwal-nataij' %}" class="qa-item">
+            <div class="qa-icon-box blue" aria-hidden="true">
+              <i class="fa-solid fa-table-list"></i>
+            </div>
+            <div class="qa-content">
+              <strong>جدول نتایج صنف‌ها (شقه عمومی)</strong>
+              <span>مجموع نمرات، فیصدی، اول تا سوم نمره و نتیجه نهایی</span>
+            </div>
+            <i class="fa-solid fa-chevron-left qa-arrow" aria-hidden="true"></i>
+          </a>
+
+          <a href="{% url 'dashboard:student-register' %}" class="qa-item">
+            <div class="qa-icon-box green" aria-hidden="true">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div class="qa-content">
+              <strong>ثبت‌نام شاگرد جدید</strong>
+              <span>فرم پذیرش اساس و مشخصات هویتی و سکونت</span>
+            </div>
+            <i class="fa-solid fa-chevron-left qa-arrow" aria-hidden="true"></i>
+          </a>
+
+          <a href="{% url 'dashboard:attendence-create' %}" class="qa-item">
+            <div class="qa-icon-box red" aria-hidden="true">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <div class="qa-content">
+              <strong>ثبت حاضری ماهوار</strong>
+              <span>ورود و ویرایش روزهای حضور و غیاب صنف‌ها</span>
+            </div>
+            <i class="fa-solid fa-chevron-left qa-arrow" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Main Data & Activity Column -->
+    <div class="col-right">
+      <!-- Recent Students Table -->
+      <section class="card dashboard-table-wrap" aria-label="آخرین دانش‌آموزان ثبت‌شده">
+        <div class="card-header border-bottom">
+          <h3>
+            <span class="card-header-icon blue" aria-hidden="true"><i class="fa-solid fa-user-graduate"></i></span>
+            <span>آخرین دانش‌آموزان ثبت‌شده</span>
+          </h3>
+          <a href="{% url 'dashboard:student-list' %}" class="view-all">
+            <span>مشاهده همه شاگردان</span>
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        {% if recent_students %}
+        <div class="table-responsive">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th>نام و تخلص</th>
+                <th>نام پدر</th>
+                <th style="text-align: center;">کد اساس</th>
+                <th style="text-align: center;">شماره تماس</th>
+                <th style="text-align: center;">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for student in recent_students %}
+              <tr>
+                <td>
+                  <div class="student-inline-cell">
+                    <span class="student-inline-avatar" aria-hidden="true">
+                      <i class="fa-solid fa-user"></i>
+                    </span>
+                    <span>{{ student.name }}</span>
+                  </div>
+                </td>
+                <td style="color: #475569;">{{ student.fname }}</td>
+                <td style="text-align: center;">
+                  <span class="code-pill">{{ student.school_id }}</span>
+                </td>
+                <td style="text-align: center;">
+                  <span class="phone-ltr">{{ student.phone|default:"—" }}</span>
+                </td>
+                <td style="text-align: center;">
+                  <a href="{% url 'dashboard:student-detail' student.id %}" class="table-action-pill">
+                    <span>مشاهده پرونده</span>
+                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 28px 16px; color: #94a3b8;">
+          <i class="fa-solid fa-user-slash" style="font-size: 26px; margin-bottom: 8px; display: block;" aria-hidden="true"></i>
+          <p>هیچ دانش‌آموزی در سیستم ثبت نشده است.</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- Active Classes Overview Card -->
+      {% if recent_classes %}
+      <section class="card" aria-label="صنف‌های فعال و نگران‌ها">
+        <div class="card-header border-bottom">
+          <h3>
+            <span class="card-header-icon green" aria-hidden="true"><i class="fa-solid fa-chalkboard"></i></span>
+            <span>خلاصه صنف‌ها و نگران‌های صنف</span>
+          </h3>
+          <a href="{% url 'dashboard:class-list' %}" class="view-all">
+            <span>مدیریت صنف‌ها</span>
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          </a>
+        </div>
+        <div class="recent-classes-grid">
+          {% for cls in recent_classes %}
+          <a href="{% url 'dashboard:class-detail' cls.id %}" class="class-summary-tile">
+            <div>
+              <div class="class-summary-title">صنف {{ cls.alpha_grade }} — شعبه {{ cls.section }}</div>
+              <div class="class-summary-sub">
+                <span>
+                  <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
+                  {% if cls.guidence %}نگران: {{ cls.guidence.name }} {{ cls.guidence.last_name }}{% else %}بدون نگران{% endif %}
+                </span>
+                {% if cls.capacity %}
+                <span>• ظرفیت: {{ cls.capacity }} نفر</span>
+                {% endif %}
+              </div>
+            </div>
+            <span class="class-turn-badge">
+              {% if cls.turn %}{{ cls.turn }}{% else %}صنف {{ cls.grade }}{% endif %}
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock content %}
