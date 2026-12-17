@@ -1,99 +1,201 @@
-# School Management System (سامانه مدیریت تعلیمی مکتب)
+<div align="center">
 
-A comprehensive, RTL Dari/Farsi web application tailored for the **Afghanistan Ministry of Education (وزارت معارف افغانستان)** school workflow — covering student & staff administration, monthly attendance and assessments, MoE curriculum management, automated exam grading & printable report cards, finance with Dari receipts, a 6-day conflict-checked timetable, and a dedicated teacher portal.
+# 🏫 سامانه جامع مدیریت تعلیمی مکتب
+### نسخه یکپارچه Django 5.2 (Templates RTL دری/فارسی)
 
-> **Branch Overview**
-> - **`main` (this branch):** Full-stack monolithic **Django 5.2** application using server-rendered Django templates (`templates/`, `static/`).
-> - **`react`:** Decoupled **Django REST Framework + SimpleJWT** backend (`backend/`) and **React 19 + Vite** SPA frontend (`frontend/`).
+**مطابق با طرزالعمل رسمی امتحانات، نصاب تعلیمی و تقسیم اوقات وزارت معارف افغانستان 🇦🇫**
 
----
+<br/>
 
-## Key Features
+![Django](https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![jdatetime](https://img.shields.io/badge/Jalali_Date-jdatetime_6.1-2E7D32?style=for-the-badge)
+![WhiteNoise](https://img.shields.io/badge/Static-WhiteNoise_6.12-4A148C?style=for-the-badge)
+![Gunicorn](https://img.shields.io/badge/WSGI-Gunicorn_26.2-499848?style=for-the-badge&logo=gunicorn&logoColor=white)
+![RTL UI](https://img.shields.io/badge/UI-RTL_Dari_%2F_Persian-0F172A?style=for-the-badge)
 
-### 1. Role-Based Access & Dedicated Teacher Portal
-- Automatic role detection upon login (`accounts/`): administrators are routed to `/dashboard/`, while teachers are routed directly to their dedicated workspace at `/teachers/`.
-- **Teacher Portal (`/teachers/`):** Daily class schedule card, KPIs, monthly attendance entry, monthly subject assessments, Shaqqa exam mark entry, personal & class timetables, student lists, and profile view.
+<br/>
 
-### 2. Students, Staff & Class Management
-- Complete registration, detail, edit, and soft-disable workflows with custom confirmation dialogs (preserving database history).
-- Full Afghanistan **34 provinces and 380+ districts** lookup data, academic years, and **Jalali (`jdatetime`)** calendar support.
+[✨ امکانات کلیدی](#-امکانات-کلیدی-سیستم) •
+[🏗️ جریان سیستم](#️-جریان-احراز-هویت-و-معماری) •
+[📘 قوانین معارف](#-طرزالعمل-رسمی-وزارت-معارف-در-سیستم) •
+[📂 ساختار پروژه](#-ساختار-پروژه-شاخه-main) •
+[🚀 نصب و اجرا](#-راهنمای-نصب-و-اجرا) •
+[🔗 مسیرها](#-مسیرهای-کلیدی-سیستم) •
+[🧪 تست‌ها](#-تست-و-بررسی-سلامت-سیستم)
 
-### 3. Subject & MoE Curriculum Management (`نصاب تعلیمی`)
-- Flexible subject registry mapped to Afghan educational stages: **ابتدائیه** (Primary), **متوسطه** (Middle), and **لیسه** (High School).
-- One-click **Apply MoE Standard Curriculum**, per-class subject assignment matrix, deletion safety checks (protecting subjects with recorded marks), and A4 printable class curriculum sheets.
-
-### 4. Exams & Grading Module (`امتحانات و نتایج` — MoE Compliant)
-Implements official Ministry of Education rules:
-- **Two Exam Periods:** Mid-term (`چهارونیم ماهه`: max `40`, pass `>= 16`) + Annual (`سالانه`: max `60`, pass `>= 24`) = Total `100` (pass `>= 40`).
-- **Conditional Exams (`امتحان مشروطی`):** Supports conditional score entry for students failing 1–3 subjects.
-- **Automated Annual Result Status:** `کامیاب` (Passed), `مشروط` (Conditional, 1–3 failed subjects), `ناکام` (Failed, 4+ failed subjects), `محروم` (Deprived), and `معذرتی` (Excused).
-- **MoE Grading & Class Ranking:** Grades **الف** (`90–100%`), **ب** (`80–89%`), **ج** (`70–79%`), **د** (`55–69%`), **هـ** (`40–54%`), **و** (`< 40%`), plus automatic **اول نمره / دوم نمره / سوم نمره** honor ranks.
-- **Bulk Shaqqa (`شقه نمرات`), Master Sheet (`جدول نتایج`), & A4 Printable Report Card (`اطلاع‌نامه`).**
-
-### 5. Finance Management (`بخش مالی`)
-- Student fee collection with automatic remaining-balance calculation and printable Dari receipts converting amounts into **Afghan currency wording (`افغانی` in words)**.
-- School expense tracking and financial summary reports (revenue, expenses, net balance, monthly breakdown).
-
-### 6. 6-Day Timetable (`تقسیم اوقات درسی`)
-- Saturday–Thursday school week, 6 teaching periods/day (`۰۸:۰۰ – ۱۲:۵۰`) with a 20-minute recess (`۱۰:۱۵ – ۱۰:۳۵`) after Period 3.
-- Automatic **conflict detection** preventing teacher or class double-booking.
-- Class, Teacher, and Master school-wide matrix views plus A4 printable schedules.
+</div>
 
 ---
 
-## Tech Stack
-
-- **Backend & Templates:** Python, Django 5.2, Django Templates (RTL Dari/Farsi, Vazirmatn & FontAwesome), `jdatetime` 6.1
-- **Database:** SQLite (`db.sqlite3` local) / PostgreSQL-ready (`psycopg` 3.3)
-- **Static & Production:** WhiteNoise 6.12, Gunicorn 26.2
+> **📌 مقایسه شاخه‌های پروژه (Branches)**
+>
+> | شاخه | معماری | تکنالوژی |
+> | :--- | :--- | :--- |
+> | **`main`** *(شاخه فعلی)* | **سیستم یکپارچه (Monolith)** | `Django 5.2` همراه با قالب‌های ریسپانسیو سمت سرور (`templates/` و `static/`) |
+> | **`react`** | **Backend + Frontend مجزا** | `Django REST Framework + SimpleJWT` در `backend/` و `React 19 + Vite` در `frontend/` |
 
 ---
 
-## Project Structure (`main` branch)
+## ✨ امکانات کلیدی سیستم
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🔐 تشخیص خودکار نقش و پنل‌های مجزا
+- سیستم پس از ورود در صفحه اصلی (`accounts/`) نقش کاربر را شناسایی می‌کند.
+- **ادمین / مدیر مکتب** به داشبورد مدیریت (`/dashboard/`) و **استاد** به‌گونه خودکار به کارتابل اختصاصی استاد (`/teachers/`) هدایت می‌شود.
+- رابط کاربری مدرن، واکنش‌گرا (Responsive) برای موبایل و دسکتاپ همراه با مودال تایید اختصاصی به جای پنجره‌های پیش‌فرض جاوااسکریپت.
+
+</td>
+<td width="50%" valign="top">
+
+### 👨‍🏫 کارتابل اختصاصی اساتید (`/teachers/`)
+- نمایش برنامه تدریس **امروز** (با تفکیک ساعت‌های تدریس، زنگ تفریح و رخصتی جمعه) و آمارهای کلیدی استاد.
+- ثبت مستقیم **حاضری صنف** و **ارزیابی ماهوار مضامین** توسط استاد.
+- ثبت **شقه نمرات امتحانات** برای مضامین مربوطه، مشاهده تقسیم اوقات شخصی و صنفی، لیست شاگردان و پروفایل.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🎓 مدیریت شاگردان، اساتید و صنوف
+- ثبت‌نام، مشاهده جزئیات، ویرایش و غیرفعال‌سازی شاگردان، اساتید و صنوف.
+- داده‌های کامل **۳۴ ولایت و ۳۸۰+ ولسوالی افغانستان** و تاریخ هجری شمسی (`jdatetime`).
+- مدیریت سال‌های تعلیمی، نگران صنف و شامل‌سازی شاگردان.
+
+</td>
+<td width="50%" valign="top">
+
+### 📚 نصاب تعلیمی و مضامین معارف
+- مدیریت مضامین در سه دوره رسمی: **ابتدائیه**، **متوسطه** و **لیسه**.
+- اعمال خودکار **نصاب معیاری وزارت معارف** برای هر صنف و ماتریکس تخصیص مضامین.
+- محافظت از مضامین دارای نمره ثبت‌شده در برابر حذف اشتباهی و چاپ A4 نصاب صنف.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 📝 امتحانات و نتایج (شقه، جدول و اطلاع‌نامه)
+- ثبت دسته‌جمعی **شقه نمرات**، **ضوابط حاضری امتحانات** (حاضر، غیرحاضر، مریض، رخصت) و **جدول نتایج صنف**.
+- محاسبه خودکار مجموع کل، فیصدی، درجه، وضعیت نهایی و مقام‌های **اول نمره، دوم نمره و سوم نمره**.
+- چاپ معیاری A4 **اطلاع‌نامه رسمی شاگرد** همراه با محل امضاهای مسئولین مکتب و ولی شاگرد.
+
+</td>
+<td width="50%" valign="top">
+
+### 💰 امور مالی و 🗓️ تقسیم اوقات ۶ روزه
+- دریافت فیس شاگردان، محاسبه خودکار باقی‌مانده و چاپ رسید رسمی با **تبدیل مبلغ به حروف افغانی**.
+- ثبت مصارف و گزارش بیلانس مالی مکتب (عواید، مصارف و خالص).
+- تقسیم اوقات **شنبه تا پنج‌شنبه (۶ ساعت درسی)** با **جلوگیری خودکار از تداخل استاد/صنف** و قابلیت پرنت A4.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🏗️ جریان احراز هویت و معماری
+
+```mermaid
+flowchart LR
+    B["مرورگر کاربر\n(RTL دری / موبایل و دسکتاپ)"] --> AUTH["احراز هویت Django\n(accounts/)"]
+    AUTH -->|"مدیر / ادمین"| DASH["داشبورد مدیریت مکتب\n(/dashboard/)"]
+    AUTH -->|"استاد"| TEACH["کارتابل اختصاصی استاد\n(/teachers/)"]
+    DASH --> SVC["لایه سرویس‌های معارف\n(exam, finance, timetable, subject)"]
+    TEACH --> SVC
+    SVC --> ORM["مدل‌های Django ORM"]
+    ORM --> DB[("پایگاه داده\nSQLite / PostgreSQL")]
+```
+
+---
+
+## 📘 طرزالعمل رسمی وزارت معارف در سیستم
+
+<details open>
+<summary><b>۱. سیستم نمرات، مشروطی و درجه‌بندی امتحانات</b></summary>
+
+| بخش امتحان / معیار | سقف نمره | حد کامیابی | توضیحات |
+| :--- | :---: | :---: | :--- |
+| **امتحان چهارونیم ماهه** | `۴۰` | `۱۶` | ثبت گروهی در شقه همراه با اعتبارسنجی |
+| **امتحان سالانه** | `۶۰` | `۲۴` | شرط قبولی مضمون: سالانه `>= ۲۴` و مجموع `>= ۴۰` |
+| **مجموع نمره مضمون** | `۱۰۰` | `۴۰` | جمع خودکار چهارونیم ماهه + سالانه |
+| **امتحان مشروطی** | `۱۰۰` | `۴۰` | برای شاگردانی که در `۱` تا `۳` مضمون ناکام شده‌اند |
+
+- **وضعیت نهایی شاگرد:** `کامیاب / ارتقاء صنف` • `مشروط` (`۱–۳` مضمون) • `ناکام / تکرار صنف` (`۴+` مضمون) • `محروم` (`is_mahroom`) • `معذرتی` (`is_mazrati`)
+- **درجه‌بندی رسمی:** **الف** (`۹۰–۱۰۰٪`) • **ب** (`۸۰–۸۹٪`) • **ج** (`۷۰–۷۹٪`) • **د** (`۵۵–۶۹٪`) • **هـ** (`۴۰–۵۴٪`) • **و** (`کمتر از ۴۰٪`)
+
+</details>
+
+<details>
+<summary><b>۲. ساختار تقسیم اوقات ۶ روزه و زنگ تفریح</b></summary>
+
+- **روزهای درسی:** شنبه، یک‌شنبه، دوشنبه، سه‌شنبه، چهارشنبه، پنج‌شنبه *(جمعه رخصتی عمومی)*
+- **ساعات درسی:** ۶ ساعت در روز (`۰۸:۰۰` تا `۱۲:۵۰`)
+- **زنگ تفریح:** ۲۰ دقیقه (`۱۰:۱۵ – ۱۰:۳۵`) بعد از ساعت سوم
+- **کنترول تداخل:** سیستم به‌صورت خودکار ثبت هم‌زمان یک استاد در دو صنف یا دو مضمون در یک صنف را مسدود می‌کند.
+
+</details>
+
+---
+
+## 📂 ساختار پروژه (شاخه `main`)
 
 ```text
 school/
-├── accounts/           # Authentication, login/logout & role-based redirect
-├── core/               # Project settings, root URLs, shared utilities
-├── dashboard/          # Admin portal: models, forms, views, services/ (exam, finance, timetable, subject)
-├── teachers/           # Dedicated teacher portal app, services & views
-├── templates/          # Shared base & app-specific HTML templates (RTL)
-├── static/             # CSS, JS, fonts, icons & images
-├── scratch/            # Seed scripts & automated verification test suites
+├── accounts/              # صفحه ورود، خروج و تشخیص خودکار نقش کاربر
+├── core/                  # تنظیمات پروژه (settings.py)، مسیرهای اصلی و توابع مشترک
+├── dashboard/             # ماژول ادمین: مدل‌ها، فرم‌ها، ویوها و سرویس‌های (امتحانات، مالی، تقسیم اوقات، نصاب)
+├── teachers/              # اپلیکیشن مستقل کارتابل اساتید و سرویس‌های آن
+├── templates/             # قالب پایه مشترک (base) و قالب‌های صفحات
+├── static/                # فایل‌های CSS، جاوااسکریپت، فونت‌های دری و آیکون‌ها
+├── scratch/               # اسکریپت‌های درج داده نمونه و تست‌های خودکار سیستم
 ├── manage.py
 └── requirements.txt
 ```
 
 ---
 
-## Quick Start
+## 🚀 راهنمای نصب و اجرا
 
-From the project root (using the `.venv` virtual environment):
+از ریشه پروژه با استفاده از محیط مجازی `.venv`:
 
 ```powershell
-# 1. Activate virtual environment (Windows PowerShell)
+# ۱. فعال‌سازی محیط مجازی (در Windows PowerShell)
 .\.venv\Scripts\Activate.ps1
 
-# 2. Install dependencies (if setting up fresh)
+# ۲. نصب وابستگی‌ها (در صورت نصب جدید)
 pip install -r requirements.txt
 
-# 3. Validate configuration and apply migrations
+# ۳. بررسی پیکربندی جنگو و اعمال مایگریشن‌ها
 python manage.py check
 python manage.py migrate
 
-# 4. Run the development server
+# ۴. اجرای سرور توسعه
 python manage.py runserver 8000
 ```
 
-### Main URLs
-- **Login & Auto Role Redirect:** `http://127.0.0.1:8000/`
-- **Admin Dashboard:** `http://127.0.0.1:8000/dashboard/`
-- **Teacher Portal:** `http://127.0.0.1:8000/teachers/`
-- **Django Admin:** `http://127.0.0.1:8000/admin/`
+---
+
+## 🔗 مسیرهای کلیدی سیستم
+
+| بخش | آدرس URL |
+| :--- | :--- |
+| **صفحه ورود (هدایت خودکار)** | `http://127.0.0.1:8000/` |
+| **داشبورد ادمین** | `http://127.0.0.1:8000/dashboard/` |
+| **کارتابل اساتید** | `http://127.0.0.1:8000/teachers/` |
+| **امتحانات (داشبورد، شقه، جدول، اطلاع‌نامه)** | `http://127.0.0.1:8000/dashboard/exam/dashboard/` |
+| **نصاب تعلیمی و مضامین** | `http://127.0.0.1:8000/dashboard/subjects/` |
+| **امور مالی و گزارشات** | `http://127.0.0.1:8000/dashboard/finance/` |
+| **تقسیم اوقات درسی** | `http://127.0.0.1:8000/dashboard/timetable/class/` |
+| **پنل ادمین جنگو** | `http://127.0.0.1:8000/admin/` |
 
 ---
 
-## Running Verification Tests
+## 🧪 تست و بررسی سلامت سیستم
 
 ```powershell
 .venv\Scripts\python.exe manage.py check
@@ -103,3 +205,11 @@ python manage.py runserver 8000
 .venv\Scripts\python.exe scratch\test_timetable_module.py
 .venv\Scripts\python.exe scratch\test_teachers_app.py
 ```
+
+---
+
+<div align="center">
+
+ساخته‌شده برای مدیریت معیاری و دیجیتال مکاتب افغانستان 🇦🇫
+
+</div>
